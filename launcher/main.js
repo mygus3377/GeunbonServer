@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, session } = require('electron');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
@@ -135,6 +135,14 @@ app.on('window-all-closed', () => {
 // IPC 1: Microsoft 로그인 처리 (msmc v3 API 반영)
 ipcMain.handle('auth:login', async () => {
     try {
+        // MS 로그인 창 정리: 예전 실패 쿠키를 지우고, Electron 표시 없는 일반 크롬 UA로 보냄
+        // ("Bad user credential or too many signin attempts" 오류 대응)
+        try {
+            await session.defaultSession.clearStorageData({ storages: ['cookies', 'localstorage', 'cachestorage'] });
+            await session.defaultSession.clearCache();
+            const ua = session.defaultSession.getUserAgent().replace(/\s*Electron\/\S+/, '').replace(/\s*\S*[Ll]auncher\/\S+/, '');
+            session.defaultSession.setUserAgent(ua);
+        } catch (e) { console.warn('[Auth] 로그인 창 정리 실패:', e.message); }
         // fastLaunch returns a promise that resolves to a result object
         const result = await msmc.fastLaunch("electron", (update) => {
             console.log("[MSMC Login Update]", update);
