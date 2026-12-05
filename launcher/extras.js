@@ -81,6 +81,17 @@ async function installVersion(v, dir, prefix, onLog) {
  * deps=true 면 필수 의존 모드(예: Iris → Sodium)를 같은 mods 폴더에 함께 설치. 의존이 버전 id 를 지정하면 그 버전으로.
  * 반환: { [modrinth]: 설치된 파일명 }
  */
+/** 빼기로 한 모드 jar 지우기 (prefix 로 시작하는 것) */
+function removeMods(minecraftDir, prefixes, onLog) {
+    const dir = path.join(minecraftDir, 'mods');
+    if (!fs.existsSync(dir)) return;
+    for (const f of fs.readdirSync(dir))
+        for (const pre of prefixes || [])
+            if (f.toLowerCase().startsWith(pre.toLowerCase()) && f.toLowerCase().endsWith('.jar')) {
+                try { fs.unlinkSync(path.join(dir, f)); onLog(`[추가 설치] 뺀 모드 제거: ${f}`); } catch (e) { /* 사용 중이면 다음에 */ }
+            }
+}
+
 async function ensureExtras(minecraftDir, extras, mcVersion, ua, onLog) {
     const installed = {};
     for (const e of extras || []) {
@@ -119,7 +130,7 @@ function initIris(minecraftDir, shaderFile) {
     fs.writeFileSync(p, hasOurs ? `enableShaders=true\nshaderPack=${ours}\n` : `enableShaders=false\nshaderPack=${shaderFile}\n`, 'utf8');
 }
 
-module.exports = { ensureExtras, initIris };
+module.exports = { removeMods, ensureExtras, initIris };
 
 /** 깃허브 저장소의 configs/<경로> 를 게임 config/<경로> 로 받아 덮어씀 (Lost Cities 프로필 등, 작은 파일). */
 async function ensureConfigs(minecraftDir, rawBase, files, onLog) {

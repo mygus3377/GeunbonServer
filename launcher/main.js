@@ -22,7 +22,7 @@ const msmc = require('msmc');
 const axios = require('axios');
 const config = require('./config');
 const { ensureResourcePacks } = require('./resourcepacks');
-const { ensureExtras, initIris, ensureConfigs } = require('./extras');
+const { ensureExtras, initIris, ensureConfigs, removeMods } = require('./extras');
 const { selfUpdate } = require('./self_update');
 const { calculateHash, downloadGdriveZip, extractZip, syncModsFromGithub, backupUserData, listBackups, restoreBackup } = require('./github_sync');
 
@@ -272,6 +272,7 @@ ipcMain.on('game:sync', async (event) => {
 
         // 4단계: 추가 모드·셰이더팩 (Lost Cities, Iris+Sodium, Complementary)
         const extraLog = (msg, type = 'info') => event.sender.send('status:update', { status: type === 'error' ? 'error' : 'syncing', message: msg, percent: 96 });
+        removeMods(minecraftDir, config.removeMods, extraLog);
         const installed = await ensureExtras(minecraftDir, config.extras, config.mcVersion, config.userAgent, extraLog);
         initIris(minecraftDir, installed['complementary-reimagined']);
         await ensureConfigs(minecraftDir, GITHUB_RAW_BASE, config.configFiles, extraLog);

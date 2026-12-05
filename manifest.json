@@ -15,7 +15,7 @@
     },
     {
       "name": "geunbon-0.1.0.jar",
-      "sha256": "dbdbaaf9060378de12997b519f19dd05f4f65ab3ee73778b6f43e9a5cf2c30bc"
+      "sha256": "409195d392bdec2a04f3a48928b7dcf8af74922193b80e71504976aa9bf00c2c"
     },
     {
       "name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
@@ -36,10 +36,6 @@
       "sha256": "b9ea520cbc43d1ef27605c9052c19fe5a0d5e2a38de9bfa030365a59df00c873"
     },
     {
-      "path": "config/lostcities-server.toml",
-      "sha256": "af65d21afcebc2d1341df74cc99648891f91aac9dd577b4d0de465ebc2c91295"
-    },
-    {
       "path": "shaderpacks/GeunbonShaders.zip",
       "sha256": "8aa6ebab7066317bde6ce61f814544d4998b8532115a373c5e42bba8ecf6d7b6"
     }
@@ -47,7 +43,7 @@
   "launcher_files": [
     {
       "path": "main.js",
-      "sha256": "9ac9646e9f7444c3636eaafcac4c616c54b8af48e93d32a9609097051d14e21f"
+      "sha256": "069dbf75bb86117df600cbe65488fcc5c88dab4afe2ca245226379e5a8c55dd2"
     },
     {
       "path": "self_update.js",
@@ -67,7 +63,7 @@
     },
     {
       "path": "config.js",
-      "sha256": "8575984efc852bccea52e22f8b7b191f2a8bd594fd4c0cdbc3cacb6ca737e70e"
+      "sha256": "8c589201e0a04565cdbd56f1e12c276c11e277a1f0e9813c01974423fcdf5efe"
     },
     {
       "path": "resourcepacks.js",
@@ -75,7 +71,7 @@
     },
     {
       "path": "extras.js",
-      "sha256": "d885ce9713d42c7d7f48476dd39694db554828fc26655bac0172ced7c7ddcc23"
+      "sha256": "52476c9183494fb20d1ac18a17967385ed3ab001105cc8176f0c1b5617ec5d4a"
     },
     {
       "path": "gdrive_sync.js",

@@ -15,7 +15,7 @@ module.exports = {
     // 리소스팩: 아래 순서대로 위에 덮임. modrinth 는 원본에서 직접 받음(재배포 금지 팩 대응)
     // 추가 모드·셰이더팩: Modrinth 원본에서 받음. 테스트 후 문제 없으면 version 으로 고정할 것
     extras: [
-        { modrinth: 'the-lost-cities', dir: 'mods', loader: 'neoforge', prefix: 'lostcities' },
+        // (12-05) Lost Cities 뺌 — 자체 월드 생성(docs/26)으로 교체. 아래 removeMods 로 이미 깔린 것도 지움
         { modrinth: 'tacz-1.21.1', dir: 'mods', loader: 'neoforge', prefix: 'tacz', deps: true },          // 총기 (비공식 1.21.1 이식판) — docs/16_총기.md
         { modrinth: 'BCzBuhJ5', dir: 'mods', loader: 'neoforge', prefix: 'Immersive Vehicles' },   // 운전되는 차 (코어) — docs/14_차량_폐차.md
         { modrinth: 'C7TiPPJz', dir: 'mods', loader: 'neoforge', prefix: 'MTS Official Pack' },  // 공식 차량 팩 (ARR → 원본에서 직접 받음)
@@ -28,11 +28,13 @@ module.exports = {
         { modrinth: 'lithium', dir: 'mods', loader: 'neoforge', prefix: 'lithium', deps: true },                         // 서버 틱 (서버·클라)
         { modrinth: 'spark', dir: 'mods', loader: 'neoforge', prefix: 'spark', deps: true },                             // 렉 측정
         { modrinth: 'sound-physics-remastered', dir: 'mods', loader: 'neoforge', prefix: 'sound-physics-remastered', deps: true },   // 클라 전용 (메아리·막힘) — 1.21.1은 beta 판
-        { modrinth: 'entityculling', dir: 'mods', loader: 'neoforge', prefix: 'entityculling', deps: true },             // 클라 전용
+        // (12-05) entityculling 뺌 — 상자·침대(블록 엔티티)가 투명하게 안 그려지는 문제. 아래 removeMods 로 이미 깔린 것도 지움
         { modrinth: 'immediatelyfast', dir: 'mods', loader: 'neoforge', prefix: 'ImmediatelyFast', deps: true }          // 클라 전용
     ],
+    // 빼기로 한 모드: mods/ 에서 이 이름으로 시작하는 jar 를 지움 (extras 에서 빼도 이미 받은 파일은 남으므로)
+    removeMods: ['entityculling', 'lostcities'],
     // 저장소 configs/ 아래에서 받아 게임 config/ 에 덮어쓸 파일
-    configFiles: ['lostcities/profiles/geunbon.json', 'rusticdelight-common.toml'],
+    configFiles: ['rusticdelight-common.toml'],
     resourcePacks: [
         { modrinth: 'patrix-32x', prefix: 'Patrix' },
         { modrinth: 'patrix-ctm-compatibility-override', prefix: 'Patrix_32x_CTMOverride' }   // CTM 없는 NeoForge에서 "ENABLE CONNECT TEXTURE" 자리 텍스처를 진짜 텍스처로 (Patrix 위에 깔림)
