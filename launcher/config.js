@@ -29,6 +29,7 @@ module.exports = {
         { modrinth: 'spark', dir: 'mods', loader: 'neoforge', prefix: 'spark', deps: true },                             // 렉 측정
         { modrinth: 'sound-physics-remastered', dir: 'mods', loader: 'neoforge', prefix: 'sound-physics-remastered', deps: true },   // 클라 전용 (메아리·막힘) — 1.21.1은 beta 판
         // (12-05) entityculling 뺌 — 상자·침대(블록 엔티티)가 투명하게 안 그려지는 문제. 아래 removeMods 로 이미 깔린 것도 지움
+        { modrinth: 'naturalist', dir: 'mods', loader: 'neoforge', prefix: 'naturalist' },                              // (12-05) 야생 동물 47종 — 좀비 동물은 자체 제작 (docs/27)
         { modrinth: 'immediatelyfast', dir: 'mods', loader: 'neoforge', prefix: 'ImmediatelyFast', deps: true }          // 클라 전용
     ],
     // 빼기로 한 모드: mods/ 에서 이 이름으로 시작하는 jar 를 지움 (extras 에서 빼도 이미 받은 파일은 남으므로)
