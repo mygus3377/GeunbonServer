@@ -30,7 +30,10 @@ module.exports = {
         { modrinth: 'sound-physics-remastered', dir: 'mods', loader: 'neoforge', prefix: 'sound-physics-remastered', deps: true },   // 클라 전용 (메아리·막힘) — 1.21.1은 beta 판
         // (12-05) entityculling 뺌 — 상자·침대(블록 엔티티)가 투명하게 안 그려지는 문제. 아래 removeMods 로 이미 깔린 것도 지움
         { modrinth: 'naturalist', dir: 'mods', loader: 'neoforge', prefix: 'naturalist' },                              // (12-05) 야생 동물 47종 — 좀비 동물은 자체 제작 (docs/27)
-        { modrinth: 'immediatelyfast', dir: 'mods', loader: 'neoforge', prefix: 'ImmediatelyFast', deps: true }          // 클라 전용
+        { modrinth: 'immediatelyfast', dir: 'mods', loader: 'neoforge', prefix: 'ImmediatelyFast', deps: true },         // 클라 전용
+        { modrinth: 'dynamic-fps', dir: 'mods', loader: 'neoforge', prefix: 'dynamic-fps', deps: true },                 // (12-13) 클라 전용 — 창을 안 볼 때 FPS 낮춤 (CPU·GPU·발열)
+        { modrinth: 'clumps', dir: 'mods', loader: 'neoforge', prefix: 'Clumps', deps: true },                           // (12-13) 경험치 구슬 합치기 (좀비 잡을 때 엔티티 수 줄임, 서버만 필요)
+        { modrinth: 'chunky', dir: 'mods', loader: 'neoforge', prefix: 'Chunky', deps: true }                            // (12-13) 땅 미리 생성 (/chunky) — 서버 열기 전 시작 도시 둘레를 미리 만들어 두기
     ],
     // 빼기로 한 모드: mods/ 에서 이 이름으로 시작하는 jar 를 지움 (extras 에서 빼도 이미 받은 파일은 남으므로)
     removeMods: ['entityculling', 'lostcities'],
