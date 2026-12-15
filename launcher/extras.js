@@ -161,7 +161,80 @@ function setShader(minecraftDir, on) {
     return on;
 }
 
-module.exports = { removeMods, ensureExtras, initIris, shaderState, setShader };
+
+// ------------------------------------------------------------ (12-15) 서버 목록(servers.dat)에 우리 서버 자동 추가
+// 아주 작은 NBT 읽기·쓰기 (servers.dat 는 압축 안 된 NBT: { servers: [ {name, ip, ...}, ... ] })
+function nbtRead(buf) {
+    let o = 0;
+    const u8 = () => buf.readUInt8(o++);
+    const i16 = () => { const v = buf.readInt16BE(o); o += 2; return v; };
+    const i32 = () => { const v = buf.readInt32BE(o); o += 4; return v; };
+    const str = () => { const n = buf.readUInt16BE(o); o += 2; const v = buf.toString('utf8', o, o + n); o += n; return v; };
+    function payload(t) {
+        switch (t) {
+            case 1: return { t, v: buf.readInt8(o++) };
+            case 2: return { t, v: i16() };
+            case 3: return { t, v: i32() };
+            case 4: { const v = buf.subarray(o, o + 8); o += 8; return { t, raw: Buffer.from(v) }; }
+            case 5: { const v = buf.readFloatBE(o); o += 4; return { t, v }; }
+            case 6: { const v = buf.readDoubleBE(o); o += 8; return { t, v }; }
+            case 7: { const n = i32(); const v = Buffer.from(buf.subarray(o, o + n)); o += n; return { t, raw: v }; }
+            case 8: return { t, v: str() };
+            case 9: { const et = u8(); const n = i32(); const items = []; for (let i = 0; i < n; i++) items.push(payload(et)); return { t, et, items }; }
+            case 10: { const m = []; for (;;) { const ct = u8(); if (ct === 0) break; const name = str(); m.push([name, payload(ct)]); } return { t, m }; }
+            case 11: { const n = i32(); const v = Buffer.from(buf.subarray(o, o + n * 4)); o += n * 4; return { t, n, raw: v }; }
+            case 12: { const n = i32(); const v = Buffer.from(buf.subarray(o, o + n * 8)); o += n * 8; return { t, n, raw: v }; }
+            default: throw new Error('NBT 형식 ' + t);
+        }
+    }
+    const rt = u8(); if (rt !== 10) throw new Error('루트가 compound 아님');
+    str();
+    return payload(10);
+}
+function nbtWrite(root) {
+    const parts = [];
+    const b = n => { const x = Buffer.alloc(n); parts.push(x); return x; };
+    const s = v => { const d = Buffer.from(v, 'utf8'); b(2).writeUInt16BE(d.length); parts.push(d); };
+    function payload(p) {
+        switch (p.t) {
+            case 1: b(1).writeInt8(p.v); break;
+            case 2: b(2).writeInt16BE(p.v); break;
+            case 3: b(4).writeInt32BE(p.v); break;
+            case 4: parts.push(p.raw); break;
+            case 5: b(4).writeFloatBE(p.v); break;
+            case 6: b(8).writeDoubleBE(p.v); break;
+            case 7: b(4).writeInt32BE(p.raw.length); parts.push(p.raw); break;
+            case 8: s(p.v); break;
+            case 9: b(1).writeUInt8(p.items.length ? p.et : (p.et || 0)); b(4).writeInt32BE(p.items.length); p.items.forEach(payload); break;
+            case 10: for (const [k, v] of p.m) { b(1).writeUInt8(v.t); s(k); payload(v); } b(1).writeUInt8(0); break;
+            case 11: case 12: b(4).writeInt32BE(p.n); parts.push(p.raw); break;
+        }
+    }
+    b(1).writeUInt8(10); s(''); payload(root);
+    return Buffer.concat(parts);
+}
+/** servers.dat 맨 앞에 우리 서버를 넣음 (이미 같은 주소가 있으면 그대로, 주소가 바뀌었으면 고침). 실패해도 게임 실행엔 영향 없음 */
+function ensureServerEntry(minecraftDir, name, addr, onLog) {
+    try {
+        const p = path.join(minecraftDir, 'servers.dat');
+        let root = { t: 10, m: [] };
+        if (fs.existsSync(p)) root = nbtRead(fs.readFileSync(p));
+        let list = root.m.find(([k]) => k === 'servers');
+        if (!list) { list = ['servers', { t: 9, et: 10, items: [] }]; root.m.push(list); }
+        const items = list[1].items;
+        const get = (c, k) => { const e = c.m.find(([n]) => n === k); return e ? e[1].v : undefined; };
+        const ours = items.find(c => get(c, 'name') === name);
+        if (items.some(c => get(c, 'ip') === addr) && (!ours || get(ours, 'ip') === addr)) return;
+        if (ours) { const e = ours.m.find(([n]) => n === 'ip'); if (e) e[1].v = addr; else ours.m.push(['ip', { t: 8, v: addr }]); }
+        else items.unshift({ t: 10, m: [['name', { t: 8, v: name }], ['ip', { t: 8, v: addr }]] });
+        list[1].et = 10;
+        if (fs.existsSync(p)) fs.copyFileSync(p, p + '.bak');
+        fs.writeFileSync(p, nbtWrite(root));
+        onLog && onLog(`[서버 목록] ${name} (${addr}) 추가`);
+    } catch (e) { onLog && onLog(`[서버 목록] 추가 실패: ${e.message}`, 'error'); }
+}
+
+module.exports = { removeMods, ensureExtras, initIris, shaderState, setShader, ensureServerEntry };
 
 /** 깃허브 저장소의 configs/<경로> 를 게임 config/<경로> 로 받아 덮어씀 (Lost Cities 프로필 등, 작은 파일). */
 async function ensureConfigs(minecraftDir, rawBase, files, onLog) {

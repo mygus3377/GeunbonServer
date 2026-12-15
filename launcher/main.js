@@ -533,6 +533,7 @@ ipcMain.on('game:launch', async (event, options) => {
 
     // 깃허브 manifest.json에서 서버 정보가 성공적으로 수신되었다면 다이렉트 자동 접속 주입
     if (serverHost) {
+        try { require('./extras').ensureServerEntry(minecraftDir, '근본서버', serverPort && serverPort !== 25565 ? `${serverHost}:${serverPort}` : serverHost, m => console.log(m)); } catch (e) { /* 무시 */ }   // (12-15) 멀티플레이 목록에 자동 추가
         launchOptions.server = {
             host: serverHost,
             port: serverPort
