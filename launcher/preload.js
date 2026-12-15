@@ -54,5 +54,9 @@ contextBridge.exposeInMainWorld('launcherAPI', {
     listBackups: () => ipcRenderer.invoke('backup:list'),
 
     // 💾 백업 복원 실행
-    restoreBackup: (folderName) => ipcRenderer.invoke('backup:restore', folderName)
+    restoreBackup: (folderName) => ipcRenderer.invoke('backup:restore', folderName),
+
+    // 🎨 셰이더 켜기/끄기 (12-15)
+    shaderGet: () => ipcRenderer.invoke('shader:get'),
+    shaderToggle: () => ipcRenderer.invoke('shader:toggle')
 });

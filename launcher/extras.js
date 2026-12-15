@@ -128,9 +128,40 @@ function initIris(minecraftDir, shaderFile) {
     if (!hasOurs && !shaderFile) return;
     fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.writeFileSync(p, hasOurs ? `enableShaders=true\nshaderPack=${ours}\n` : `enableShaders=false\nshaderPack=${shaderFile}\n`, 'utf8');
+    if (hasOurs) lowProfile(minecraftDir);
 }
 
-module.exports = { removeMods, ensureExtras, initIris };
+/** (12-15) 근본 셰이더 첫 설정을 '낮음'으로: 그림자 1024, 대기 안개 끔 등. 사양 좋은 사람은 게임 안 셰이더 설정에서 올리면 됨. 이미 설정이 있으면 안 건드림 */
+const LOW = {
+    INFO: '0', shadowMapResolution: '1024', SHADOW_PCF: 'true', SHADOW_COLOR: 'false', SHADOW_VPS: 'false', ENTITY_SHADOWS: 'false',
+    BLOCK_ENTITY_SHADOWS: 'false', ENVIRONMENT_REFLECTIONS: 'false', SHADER_AO: 'SHADER_AO_SSAO', VL: 'false', AIR_FOG_COLORED_LIGHT_SHAFTS: 'false',
+    WATER_CAUSTICS: 'false', WATER_PARALLAX: 'false', COLORED_LIGHTS: 'false', SHADOW_SSRT: 'false',
+};
+function lowProfile(minecraftDir) {
+    const t = path.join(minecraftDir, 'shaderpacks', 'GeunbonShaders.zip.txt');
+    if (fs.existsSync(t)) return;
+    try { fs.writeFileSync(t, Object.entries(LOW).map(([k, v]) => `${k}=${v}`).join('\n') + '\n', 'utf8'); } catch (e) {}
+}
+
+/** (12-15) 런처 버튼: 셰이더 켜기/끄기. iris.properties 의 enableShaders 만 바꿈 (없으면 근본 셰이더로 새로 씀) */
+function shaderState(minecraftDir) {
+    const p = path.join(minecraftDir, 'config', 'iris.properties');
+    if (!fs.existsSync(p)) return false;
+    return /enableShaders\s*=\s*true/.test(fs.readFileSync(p, 'utf8'));
+}
+function setShader(minecraftDir, on) {
+    const p = path.join(minecraftDir, 'config', 'iris.properties');
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    let s = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : 'shaderPack=GeunbonShaders.zip\n';
+    if (/enableShaders\s*=/.test(s)) s = s.replace(/enableShaders\s*=\s*\w+/, `enableShaders=${on}`);
+    else s = `enableShaders=${on}\n` + s;
+    if (on && !/shaderPack\s*=/.test(s)) s += 'shaderPack=GeunbonShaders.zip\n';
+    fs.writeFileSync(p, s, 'utf8');
+    if (on) lowProfile(minecraftDir);
+    return on;
+}
+
+module.exports = { removeMods, ensureExtras, initIris, shaderState, setShader };
 
 /** 깃허브 저장소의 configs/<경로> 를 게임 config/<경로> 로 받아 덮어씀 (Lost Cities 프로필 등, 작은 파일). */
 async function ensureConfigs(minecraftDir, rawBase, files, onLog) {

@@ -37,13 +37,13 @@
     },
     {
       "path": "shaderpacks/GeunbonShaders.zip",
-      "sha256": "8bb3730af20e81707a3349cdd713888d2cad0158f01b9b9aacaff80cab3acde7"
+      "sha256": "3395ba4b10adebe528825d161a8798e21980d6efc6827afdc75673b2bb8374b8"
     }
   ],
   "launcher_files": [
     {
       "path": "main.js",
-      "sha256": "069dbf75bb86117df600cbe65488fcc5c88dab4afe2ca245226379e5a8c55dd2"
+      "sha256": "089ade7776453a8294e71b3c48ac84036682d3c9002fa7880f378e1eead5a2a7"
     },
     {
       "path": "self_update.js",
@@ -51,11 +51,11 @@
     },
     {
       "path": "preload.js",
-      "sha256": "9e76c9befccb5d0322c27ef5c4560473b141c18b1785b4b5e67760dc8dab61b4"
+      "sha256": "ae7b1b7efd7a53b55685db95a76a5b9bdaeb0345fadb95d9155eb62b8c6b7a0f"
     },
     {
       "path": "renderer.js",
-      "sha256": "72cfa04abe5e3603b306056ba3ee47f48fdd0977803b2f2aa8454a6be1583008"
+      "sha256": "85263a44c99b887ae732f897748605e8ac3c3ae67a69983c6213449f0f986e80"
     },
     {
       "path": "github_sync.js",
@@ -71,7 +71,7 @@
     },
     {
       "path": "extras.js",
-      "sha256": "52476c9183494fb20d1ac18a17967385ed3ab001105cc8176f0c1b5617ec5d4a"
+      "sha256": "59f4445e489ab05d6533a808c4f70b094fa2b9ad7ae081060e681c27b2e3e04d"
     },
     {
       "path": "gdrive_sync.js",
@@ -79,7 +79,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "3c3f12d4329e1aba59e5f6c12669a6f15fcc216675b2322479b5149e4a86adeb"
+      "sha256": "e511cf0bc7fb1b7e6f6bdc0dfbe3b3a54e27df1857d3a89a160310c0fb8e673e"
     },
     {
       "path": "style.css",

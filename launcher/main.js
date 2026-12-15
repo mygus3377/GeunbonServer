@@ -22,7 +22,7 @@ const msmc = require('msmc');
 const axios = require('axios');
 const config = require('./config');
 const { ensureResourcePacks } = require('./resourcepacks');
-const { ensureExtras, initIris, ensureConfigs, removeMods } = require('./extras');
+const { ensureExtras, initIris, ensureConfigs, removeMods, shaderState, setShader } = require('./extras');
 const { selfUpdate } = require('./self_update');
 const { calculateHash, downloadGdriveZip, extractZip, syncModsFromGithub, backupUserData, listBackups, restoreBackup } = require('./github_sync');
 
@@ -1004,6 +1004,10 @@ function pingMinecraftServer(host, port = 25565, timeout = 3000) {
 }
 
 // IPC 12: 실시간 서버 상태 및 동접자 정보 가져오기 핸들러
+// (12-15) 셰이더 켜기/끄기 버튼
+ipcMain.handle('shader:get', async () => shaderState(minecraftDir));
+ipcMain.handle('shader:toggle', async () => setShader(minecraftDir, !shaderState(minecraftDir)));
+
 ipcMain.handle('server:ping', async () => {
     try {
         const GITHUB_RAW_BASE = await getGithubRawBase();

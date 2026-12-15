@@ -47,6 +47,19 @@ const modalPatchContent = document.getElementById('modal-patch-content');
 
 // 백업 복구 모달 UI 요소 캐싱
 const btnUtilBackup = document.getElementById('btn-util-backup');
+// (12-15) 셰이더 켜기/끄기 — 다음 실행부터 적용
+const btnUtilShader = document.getElementById('btn-util-shader');
+async function refreshShaderBtn() {
+    if (!btnUtilShader || !window.launcherAPI.shaderGet) return;
+    try { const on = await window.launcherAPI.shaderGet(); btnUtilShader.textContent = on ? '셰이더 켬' : '셰이더 끔'; } catch (e) {}
+}
+if (btnUtilShader) {
+    btnUtilShader.addEventListener('click', async () => {
+        try { await window.launcherAPI.shaderToggle(); } catch (e) {}
+        await refreshShaderBtn();
+    });
+    refreshShaderBtn();
+}
 const backupModal = document.getElementById('backup-modal');
 const btnBackupClose = document.getElementById('btn-backup-close');
 const backupListContainer = document.getElementById('backup-list-container');
