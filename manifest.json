@@ -15,7 +15,7 @@
     },
     {
       "name": "geunbon-0.1.0.jar",
-      "sha256": "7ed4185950939089569754cf91538d5b665b4d8cf066f9a194ff49fd5f101029"
+      "sha256": "861839792e4a89ab763f23057a350bce5623837411a1ee384b4a52d12288e532"
     },
     {
       "name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
@@ -37,7 +37,7 @@
     },
     {
       "path": "shaderpacks/GeunbonShaders.zip",
-      "sha256": "aec7af9774f438da72b2e35f7f099d75e00a1e851e4bc3b622daf1440c2982d4"
+      "sha256": "8bb3730af20e81707a3349cdd713888d2cad0158f01b9b9aacaff80cab3acde7"
     }
   ],
   "launcher_files": [
