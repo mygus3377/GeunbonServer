@@ -15,7 +15,7 @@
     },
     {
       "name": "geunbon-0.1.0.jar",
-      "sha256": "77c4866bf651f10c26443be8ec60818ac39ff001b9def3153fafdb264717a5bd"
+      "sha256": "79ee34988b56406256ef48d358247fbe033771dffa6ba0839c58a99ea881f7d8"
     },
     {
       "name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
@@ -43,7 +43,7 @@
   "launcher_files": [
     {
       "path": "main.js",
-      "sha256": "089ade7776453a8294e71b3c48ac84036682d3c9002fa7880f378e1eead5a2a7"
+      "sha256": "5a4864d13d2dffd37c23147b8199b0fdf3e7cc618262b6152a13f51151e75a85"
     },
     {
       "path": "self_update.js",

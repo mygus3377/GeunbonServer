@@ -275,6 +275,16 @@ ipcMain.on('game:sync', async (event) => {
         removeMods(minecraftDir, config.removeMods, extraLog);
         const installed = await ensureExtras(minecraftDir, config.extras, config.mcVersion, config.userAgent, extraLog);
         initIris(minecraftDir, installed['complementary-reimagined']);
+        // (12-15) Iris 는 Sodium 없이 켜면 게임이 시작도 못 함(NoClassDefFoundError sodium). 받기 실패로 Sodium 이 없으면 이번엔 Iris 를 꺼 둠 → 다음 실행 때 다시 받음
+        try {
+            const md = path.join(minecraftDir, 'mods');
+            const fl = fs.readdirSync(md);
+            const iris = fl.filter(f => /^iris-/i.test(f) && f.endsWith('.jar'));
+            if (iris.length && !fl.some(f => /^sodium-/i.test(f) && f.endsWith('.jar'))) {
+                for (const f of iris) fs.renameSync(path.join(md, f), path.join(md, f + '.disabled'));
+                extraLog('[추가 설치] Sodium 을 못 받아서 이번엔 셰이더(Iris)를 끄고 시작합니다. 다음 실행 때 다시 받습니다.', 'error');
+            }
+        } catch (e) { /* 폴더 없음 등 — 무시 */ }
         await ensureConfigs(minecraftDir, GITHUB_RAW_BASE, config.configFiles, extraLog);
 
         // 5단계: 리소스팩 (Patrix 등)
