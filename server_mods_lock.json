@@ -1,0 +1,142 @@
+﻿[
+    {
+        "project":  "OypNE65K",
+        "slug":  "tacz-1.21.1",
+        "title":  "[UNOFFICIAL] TaCZ 1.21.1 NeoForge Port",
+        "version":  "62q6mB5Q",
+        "version_number":  "1.1.8-hotfix-r7",
+        "filename":  "tacz-neoforge-1.21.1-1.1.8-hotfix-r7.jar",
+        "url":  "https://cdn.modrinth.com/data/OypNE65K/versions/62q6mB5Q/tacz-neoforge-1.21.1-1.1.8-hotfix-r7.jar",
+        "sha1":  "c6ef4976de69a46c4e267bd7f91c730d2dc43a4e"
+    },
+    {
+        "project":  "BCzBuhJ5",
+        "slug":  "immersive-vehicles",
+        "title":  "Immersive Vehicles",
+        "version":  "B9xnlDrC",
+        "version_number":  "24.0.0-1.21.1",
+        "filename":  "Immersive Vehicles-1.21.1-24.0.0.jar",
+        "url":  "https://cdn.modrinth.com/data/BCzBuhJ5/versions/B9xnlDrC/Immersive%20Vehicles-1.21.1-24.0.0.jar",
+        "sha1":  "7050a332f18d390610029de28c13fb6139786607"
+    },
+    {
+        "project":  "C7TiPPJz",
+        "slug":  "immersive-vehicles-official-content-pack",
+        "title":  "Immersive Vehicles - Official Content Pack [OCP] - Planes \u0026 Cars",
+        "version":  "f4rn8RAt",
+        "version_number":  "29",
+        "filename":  "MTS Official Pack-1.21.1-V29.jar",
+        "url":  "https://cdn.modrinth.com/data/C7TiPPJz/versions/f4rn8RAt/MTS%20Official%20Pack-1.21.1-V29.jar",
+        "sha1":  "7e7cc4389379cdb7addc1bb29ff1700099cee5bb"
+    },
+    {
+        "project":  "hIu9KJTT",
+        "slug":  "brewin-and-chewin",
+        "title":  "Brewin\u0027 And Chewin\u0027",
+        "version":  "MbcR48Ou",
+        "version_number":  "4.5.0+1.21.1-neoforge",
+        "filename":  "BrewinAndChewin-neoforge-4.5.0+1.21.1.jar",
+        "url":  "https://cdn.modrinth.com/data/hIu9KJTT/versions/MbcR48Ou/BrewinAndChewin-neoforge-4.5.0%2B1.21.1.jar",
+        "sha1":  "bc86c776779b16dec386f4b667ff46d9e2ecb88d"
+    },
+    {
+        "project":  "foa4fGIH",
+        "slug":  "rustic-delight",
+        "title":  "Rustic Delight",
+        "version":  "sAaG4pSA",
+        "version_number":  "1.7.1",
+        "filename":  "rusticdelight-neoforge-1.21-1.7.1.jar",
+        "url":  "https://cdn.modrinth.com/data/foa4fGIH/versions/sAaG4pSA/rusticdelight-neoforge-1.21-1.7.1.jar",
+        "sha1":  "697df889af0cec1823cf5330fca62bf7f6e5037f"
+    },
+    {
+        "project":  "R2OftAxM",
+        "slug":  "farmers-delight",
+        "title":  "Farmer\u0027s Delight",
+        "version":  "XTVZDOol",
+        "version_number":  "1.21.1-1.3.4",
+        "filename":  "FarmersDelight-1.21.1-1.3.4.jar",
+        "url":  "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/FarmersDelight-1.21.1-1.3.4.jar",
+        "sha1":  "27675ddfcb8cc37e6ea1ab6c15051c7949d94657"
+    },
+    {
+        "project":  "nmDcB62a",
+        "slug":  "modernfix",
+        "title":  "ModernFix",
+        "version":  "bxqTIGhS",
+        "version_number":  "5.28.0+mc1.21.1",
+        "filename":  "modernfix-neoforge-5.28.0+mc1.21.1.jar",
+        "url":  "https://cdn.modrinth.com/data/nmDcB62a/versions/bxqTIGhS/modernfix-neoforge-5.28.0%2Bmc1.21.1.jar",
+        "sha1":  "394ceee6751bb4139972337828d6b2fb61272a85"
+    },
+    {
+        "project":  "uXXizFIs",
+        "slug":  "ferrite-core",
+        "title":  "FerriteCore",
+        "version":  "x7kQWVju",
+        "version_number":  "7.0.3-neoforge",
+        "filename":  "ferritecore-7.0.3-neoforge.jar",
+        "url":  "https://cdn.modrinth.com/data/uXXizFIs/versions/x7kQWVju/ferritecore-7.0.3-neoforge.jar",
+        "sha1":  "9563692efb708b6b568df27a01ec52f6311928ef"
+    },
+    {
+        "project":  "gvQqBUqZ",
+        "slug":  "lithium",
+        "title":  "Lithium",
+        "version":  "DDUrRVCA",
+        "version_number":  "mc1.21.1-0.15.4-neoforge",
+        "filename":  "lithium-neoforge-0.15.4+mc1.21.1.jar",
+        "url":  "https://cdn.modrinth.com/data/gvQqBUqZ/versions/DDUrRVCA/lithium-neoforge-0.15.4%2Bmc1.21.1.jar",
+        "sha1":  "97212e45c963730bbfc7c44780df99317814c21b"
+    },
+    {
+        "project":  "l6YH9Als",
+        "slug":  "spark",
+        "title":  "spark",
+        "version":  "v5qtqRQi",
+        "version_number":  "1.10.124-neoforge",
+        "filename":  "spark-1.10.124-neoforge.jar",
+        "url":  "https://cdn.modrinth.com/data/l6YH9Als/versions/v5qtqRQi/spark-1.10.124-neoforge.jar",
+        "sha1":  "9430cc2ab64ff89d698be593769fb9f9ee4efae6"
+    },
+    {
+        "project":  "qyVF9oeo",
+        "slug":  "sound-physics-remastered",
+        "title":  "Sound Physics Remastered",
+        "version":  "FzWntP3D",
+        "version_number":  "neoforge-1.21.1-1.5.5",
+        "filename":  "sound-physics-remastered-neoforge-1.21.1-1.5.5.jar",
+        "url":  "https://cdn.modrinth.com/data/qyVF9oeo/versions/FzWntP3D/sound-physics-remastered-neoforge-1.21.1-1.5.5.jar",
+        "sha1":  "e6e44dad18ace04a0fe7579a54af65a983a9b7bb"
+    },
+    {
+        "project":  "F8BQNPWX",
+        "slug":  "naturalist",
+        "title":  "Naturalist",
+        "version":  "9Yn8ig4c",
+        "version_number":  "2.0.7+1.21.1-neoforge",
+        "filename":  "naturalist-2.0.7-neoforge-1.21.1.jar",
+        "url":  "https://cdn.modrinth.com/data/F8BQNPWX/versions/9Yn8ig4c/naturalist-2.0.7-neoforge-1.21.1.jar",
+        "sha1":  "a7f9f6d9991880c377d2248af5c1ea05a0aa1039"
+    },
+    {
+        "project":  "Wnxd13zP",
+        "slug":  "clumps",
+        "title":  "Clumps",
+        "version":  "jo7lDoK4",
+        "version_number":  "19.0.0.1",
+        "filename":  "Clumps-neoforge-1.21.1-19.0.0.1.jar",
+        "url":  "https://cdn.modrinth.com/data/Wnxd13zP/versions/jo7lDoK4/Clumps-neoforge-1.21.1-19.0.0.1.jar",
+        "sha1":  "fa2576297c7bd12b28aa7070e8141792bd66da4c"
+    },
+    {
+        "project":  "fALzjamp",
+        "slug":  "chunky",
+        "title":  "Chunky",
+        "version":  "LuFhm4eU",
+        "version_number":  "1.4.23",
+        "filename":  "Chunky-NeoForge-1.4.23.jar",
+        "url":  "https://cdn.modrinth.com/data/fALzjamp/versions/LuFhm4eU/Chunky-NeoForge-1.4.23.jar",
+        "sha1":  "ab0c74743a653020fe2dfc4986b43e893947f3e9"
+    }
+]
