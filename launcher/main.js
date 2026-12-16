@@ -19,6 +19,10 @@ app.on('web-contents-created', (event, contents) => {
 
 const { Client } = require('minecraft-launcher-core');
 const msmc = require('msmc');
+const DEMO_MSG = '이 마이크로소프트 계정에는 마인크래프트 자바 에디션이 없습니다 (체험판으로만 켜져서 서버에 못 들어갑니다).\n'
+    + '· 자바 에디션을 산 계정인지 확인해 주세요 (minecraft.net → 프로필).\n'
+    + '· Xbox Game Pass 라면 공식 Minecraft 런처를 한 번 켜서 프로필(닉네임)을 만들어야 합니다.\n'
+    + '· 다른 계정이면 로그아웃 후 맞는 계정으로 다시 로그인하세요.';
 const axios = require('axios');
 const config = require('./config');
 const { ensureResourcePacks } = require('./resourcepacks');
@@ -150,6 +154,11 @@ ipcMain.handle('auth:login', async () => {
         
         if (msmc.errorCheck(result)) {
             throw new Error(result.reason || "Microsoft Login failed");
+        }
+        // 12-16: 마인크래프트(자바 에디션)를 안 산 계정은 msmc 가 "DemoUser"(이름 Player)로 통과시켜서
+        //        게임이 --demo 로 켜지고 서버 접속이 FORBIDDEN 으로 막혔음 → 여기서 바로 알려 줌
+        if (msmc.isDemoUser(result)) {
+            throw new Error(DEMO_MSG);
         }
         
         // Get MCLC-compatible profile format
@@ -790,6 +799,9 @@ ipcMain.handle('auth:auto-login', async () => {
         const profile = JSON.parse(sessionData);
         
         // 세션 데이터 구조 정밀 체크 (비정상 세션 예방)
+        if (profile.meta && profile.meta.demo) {   // 12-16: 예전에 데모 계정으로 저장된 세션
+            return { success: false, error: DEMO_MSG };
+        }
         if (!profile.name || !profile.uuid || !profile.access_token) {
             if (fs.existsSync(sessionFilePath)) fs.unlinkSync(sessionFilePath); // 손상된 세션은 파괴
             return { success: false };
