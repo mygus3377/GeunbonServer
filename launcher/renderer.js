@@ -712,3 +712,27 @@ async function loadBackupList() {
         appendLog(`[에러] 백업 목록을 불러올 수 없습니다: ${err.message}`, 'error');
     }
 }
+
+
+// ---------------------------------------------------------------- 12-17 런처 설정
+(function () {
+    const modal = document.getElementById('settings-modal');
+    const btn = document.getElementById('btn-util-settings');
+    if (!modal || !btn || !window.launcherAPI.settingsGet) return;
+    const el = id => document.getElementById(id);
+    const startup = el('set-startup'), startMin = el('set-startmin'), onClose = el('set-onclose'), onLaunch = el('set-onlaunch'), keepLogin = el('set-keeplogin');
+    async function load() {
+        const s = await window.launcherAPI.settingsGet();
+        startup.checked = !!s.startup; startMin.checked = !!s.startMin; startMin.disabled = !s.startup;
+        onClose.value = s.onClose || 'exit'; onLaunch.value = s.onLaunch || 'minimize'; keepLogin.checked = s.keepLogin !== false;
+        el('set-dev-note').style.display = s.packaged ? 'none' : 'block';
+    }
+    async function save() {
+        startMin.disabled = !startup.checked;
+        await window.launcherAPI.settingsSet({ startup: startup.checked, startMin: startup.checked && startMin.checked, onClose: onClose.value, onLaunch: onLaunch.value, keepLogin: keepLogin.checked });
+    }
+    [startup, startMin, onClose, onLaunch, keepLogin].forEach(x => x.addEventListener('change', save));
+    btn.addEventListener('click', async () => { await load(); modal.classList.add('active'); });
+    el('btn-settings-close').addEventListener('click', () => modal.classList.remove('active'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
+})();

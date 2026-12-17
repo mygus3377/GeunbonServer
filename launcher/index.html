@@ -81,6 +81,7 @@
                     <button id="btn-util-log" class="util-btn" title="최신 로그">로그</button>
                     <button id="btn-util-backup" class="util-btn" title="세이브 백업 복구">백업</button>
                     <button id="btn-util-shader" class="util-btn" title="셰이더(그래픽 효과) 켜기/끄기 · 컴퓨터가 버벅이면 끄세요">셰이더</button>
+                    <button id="btn-util-settings" class="util-btn" title="런처 설정">설정</button>
                     <button id="btn-util-reset" class="util-btn reset-btn" title="런처 완전 초기화">초기화</button>
                 </div>
             </div>
@@ -151,6 +152,36 @@
             <div class="modal-body">
                 <p class="modal-note">시점을 고르면 세이브와 미니맵 데이터가 그때로 돌아갑니다. 복구 직전 상태도 따로 백업됩니다.</p>
                 <div id="backup-list-container" class="backup-list-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 런처 설정 (12-17) -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content settings-content">
+            <div class="modal-header">
+                <span>런처 설정</span>
+                <div class="modal-header-actions">
+                    <button id="btn-settings-close" class="modal-btn close-btn">✕</button>
+                </div>
+            </div>
+            <div class="modal-body settings-body">
+                <label class="set-check"><input type="checkbox" id="set-startup"> 컴퓨터를 켤 때 런처 시작</label>
+                <label class="set-check set-sub"><input type="checkbox" id="set-startmin"> 작업 표시줄에 최소화된 채로 시작</label>
+                <p class="modal-note" id="set-dev-note" style="display:none">(개발 실행 중에는 시작 프로그램 등록이 적용되지 않습니다)</p>
+                <label class="set-check"><input type="checkbox" id="set-keeplogin"> 로그인 유지 (끄면 런처를 켤 때마다 로그인)</label>
+                <label class="set-label" for="set-onclose">런처 창을 닫을 때</label>
+                <select id="set-onclose">
+                    <option value="exit">런처 끄기</option>
+                    <option value="tray">알림 영역(시계 옆)으로 숨기기</option>
+                </select>
+                <label class="set-label" for="set-onlaunch">게임을 켤 때</label>
+                <select id="set-onlaunch">
+                    <option value="minimize">런처 최소화 (게임 끄면 다시 열림)</option>
+                    <option value="tray">알림 영역으로 숨기기 (게임 끄면 다시 열림)</option>
+                    <option value="stay">런처 그대로 두기</option>
+                    <option value="exit">런처 완전히 끄기 (게임은 계속)</option>
+                </select>
             </div>
         </div>
     </div>

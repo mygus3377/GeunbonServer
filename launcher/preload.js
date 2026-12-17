@@ -58,5 +58,9 @@ contextBridge.exposeInMainWorld('launcherAPI', {
 
     // 🎨 셰이더 켜기/끄기 (12-15)
     shaderGet: () => ipcRenderer.invoke('shader:get'),
-    shaderToggle: () => ipcRenderer.invoke('shader:toggle')
+    shaderToggle: () => ipcRenderer.invoke('shader:toggle'),
+
+    // ⚙️ 런처 설정 (12-17)
+    settingsGet: () => ipcRenderer.invoke('settings:get'),
+    settingsSet: (s) => ipcRenderer.invoke('settings:set', s)
 });

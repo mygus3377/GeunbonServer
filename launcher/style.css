@@ -341,3 +341,12 @@ body {
 }
 .backup-restore-btn:hover { background: var(--hazard); color: var(--ink); }
 .backup-no-data { padding: 24px; text-align: center; color: var(--muted); font-family: var(--mono); }
+
+/* 12-17 런처 설정 */
+.settings-content { max-width: 460px; }
+.settings-body { display: flex; flex-direction: column; gap: 10px; }
+.set-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.set-check input { width: 16px; height: 16px; accent-color: #c9a23a; }
+.set-sub { margin-left: 24px; opacity: 0.9; }
+.set-label { margin-top: 8px; font-size: 13px; opacity: 0.85; }
+.settings-body select { padding: 6px 8px; }

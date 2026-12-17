@@ -1,4 +1,31 @@
-const { app, BrowserWindow, ipcMain, shell, session } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, session, Tray, Menu, nativeImage } = require('electron');
+
+// ---- 12-17 런처 설정 (시작 프로그램 · 창 닫을 때 · 게임 켤 때) ----
+const SETTINGS_DEFAULT = { startup: false, startMin: false, onClose: 'exit', onLaunch: 'minimize', keepLogin: true };
+function settingsPath() { return path.join(app.getPath('userData'), 'launcher_settings.json'); }
+function loadSettings() { try { return { ...SETTINGS_DEFAULT, ...JSON.parse(fs.readFileSync(settingsPath(), 'utf8')) }; } catch (e) { return { ...SETTINGS_DEFAULT }; } }
+function saveSettings(s) { try { fs.writeFileSync(settingsPath(), JSON.stringify(s, null, 2), 'utf8'); } catch (e) { console.warn('[Settings] save failed', e.message); } }
+function applyLoginItem(s) {
+    if (!app.isPackaged) return;   // 개발 실행(npm start)은 시작 프로그램에 안 넣음
+    try { app.setLoginItemSettings({ openAtLogin: !!s.startup, args: s.startMin ? ['--minimized'] : [] }); } catch (e) { console.warn('[Settings] login item', e.message); }
+}
+let settings = null, tray = null, quitting = false;
+function ensureTray() {
+    if (tray) return tray;
+    try {
+        tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'icon.png')).resize({ width: 16, height: 16 }));
+        tray.setToolTip('근본서버 런처');
+        tray.setContextMenu(Menu.buildFromTemplate([
+            { label: '런처 열기', click: () => showWindow() },
+            { type: 'separator' },
+            { label: '런처 끄기', click: () => { quitting = true; app.quit(); } }
+        ]));
+        tray.on('double-click', () => showWindow());
+    } catch (e) { console.warn('[Tray]', e.message); }
+    return tray;
+}
+function showWindow() { if (!mainWindow) return; mainWindow.show(); if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); }
+function hideToTray() { if (!mainWindow) return; ensureTray(); mainWindow.hide(); }
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
@@ -110,8 +137,14 @@ function createWindow() {
 
     mainWindow.loadFile('index.html');
 
+    // 12-17: 창 닫기 = 설정에 따라 끄기 / 알림 영역(트레이)으로 숨기기
+    mainWindow.on('close', (e) => {
+        if (!quitting && settings && settings.onClose === 'tray') { e.preventDefault(); hideToTray(); }
+    });
+
     // 윈도우 렌더링 준비 완료 시 확실히 화면 전면으로 끌어올리고 포커스 부여
     mainWindow.once('ready-to-show', () => {
+        if (process.argv.includes('--minimized')) { mainWindow.showInactive(); mainWindow.minimize(); return; }   // 12-17: 시작 프로그램 + 최소화로 시작
         mainWindow.show();
         mainWindow.focus();
         // Windows OS 창 레이어 맨 위로 강제 인양 트릭
@@ -123,8 +156,12 @@ function createWindow() {
     // mainWindow.webContents.openDevTools();
 }
 
+app.on('before-quit', () => { quitting = true; });
+
 app.whenReady().then(async () => {
     if (await selfUpdate(getGithubRawBase, config.userAgent)) return;   // 런처 새 버전 받았으면 재시작
+    settings = loadSettings();
+    applyLoginItem(settings);
     createWindow();
 
     app.on('activate', () => {
@@ -169,7 +206,7 @@ ipcMain.handle('auth:login', async () => {
         if (!fs.existsSync(minecraftDir)) {
             fs.mkdirSync(minecraftDir, { recursive: true });
         }
-        fs.writeFileSync(sessionFilePath, JSON.stringify(profile, null, 2), 'utf8');
+        if (!settings || settings.keepLogin !== false) fs.writeFileSync(sessionFilePath, JSON.stringify(profile, null, 2), 'utf8');   // 12-17: 로그인 유지 끄면 저장 안 함
         console.log(`[Auth Session] Cached profile successfully: ${profile.name}`);
         
         return {
@@ -609,15 +646,31 @@ ipcMain.on('game:launch', async (event, options) => {
         launcher.once('spawn', () => {
             console.log("[MCLC] Minecraft spawned successfully.");
             event.sender.send('game:launched');
+            // 12-17: 게임 켤 때 — 그대로 / 최소화 / 트레이로 숨기기 / 런처 완전히 끄기 (게임은 따로 떨어진 프로세스라 같이 안 꺼짐)
+            const act = (settings && settings.onLaunch) || 'minimize';
+            if (act === 'minimize' && mainWindow) mainWindow.minimize();
+            else if (act === 'tray') hideToTray();
+            else if (act === 'exit') setTimeout(() => { quitting = true; app.quit(); }, 3000);
         });
 
         launcher.once('close', (code) => {
             console.log(`[MCLC] Minecraft process exited with code: ${code}`);
             event.sender.send('game:closed', code);
+            if (settings && (settings.onLaunch === 'tray' || settings.onLaunch === 'minimize')) showWindow();   // 게임 끄면 런처 다시
         });
     } catch (err) {
         event.sender.send('status:update', { status: 'error', message: `구동 에러: ${err.message}`, percent: 0 });
     }
+});
+
+// 12-17: 런처 설정
+ipcMain.handle('settings:get', async () => ({ ...(settings || loadSettings()), packaged: app.isPackaged }));
+ipcMain.handle('settings:set', async (event, s) => {
+    settings = { ...SETTINGS_DEFAULT, ...(settings || {}), ...s };
+    delete settings.packaged;
+    saveSettings(settings);
+    applyLoginItem(settings);
+    return settings;
 });
 
 // IPC 4: 윈도우 최소화 처리
@@ -790,6 +843,7 @@ ipcMain.handle('auth:logout', async () => {
 // IPC 10: 로컬 세션 기반 자동 로그인 및 만료 토큰 백그라운드 자동 재로그인 처리
 ipcMain.handle('auth:auto-login', async () => {
     const sessionFilePath = path.join(minecraftDir, 'auth_session.json');
+    if (settings && settings.keepLogin === false) return { success: false };   // 12-17: 로그인 유지 끔 → 매번 로그인
     try {
         if (!fs.existsSync(sessionFilePath)) {
             return { success: false };
