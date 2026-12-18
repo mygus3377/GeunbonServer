@@ -122,7 +122,19 @@ async function ensureExtras(minecraftDir, extras, mcVersion, ua, onLog) {
  */
 function initIris(minecraftDir, shaderFile) {
     const p = path.join(minecraftDir, 'config', 'iris.properties');
-    if (fs.existsSync(p)) return;
+    const mark = path.join(minecraftDir, 'config', 'geunbon_shader_v3.txt');
+    if (fs.existsSync(p)) {
+        // 12-18 3차: 무기 효과가 근본 셰이더에 맞춰짐 → 한 번만 근본 셰이더로 바꿔 켬 (그 뒤엔 사용자가 끄면 그대로)
+        if (!fs.existsSync(mark) && fs.existsSync(path.join(minecraftDir, 'shaderpacks', 'GeunbonShaders.zip'))) {
+            let s = fs.readFileSync(p, 'utf8');
+            s = /shaderPack\s*=/.test(s) ? s.replace(/shaderPack\s*=.*/, 'shaderPack=GeunbonShaders.zip') : s + 'shaderPack=GeunbonShaders.zip\n';
+            s = /enableShaders\s*=/.test(s) ? s.replace(/enableShaders\s*=\s*\w+/, 'enableShaders=true') : 'enableShaders=true\n' + s;
+            fs.writeFileSync(p, s, 'utf8');
+            lowProfile(minecraftDir);
+            try { fs.writeFileSync(mark, 'done\n'); } catch (e) {}
+        }
+        return;
+    }
     const ours = 'GeunbonShaders.zip';
     const hasOurs = fs.existsSync(path.join(minecraftDir, 'shaderpacks', ours));
     if (!hasOurs && !shaderFile) return;

@@ -1,5 +1,5 @@
 {
-  "version": "0.0.7",
+  "version": "0.1.0",
   "server_ip": "185.207.166.31",
   "server_port": 19007,
   "gdrive_file_id": "",
@@ -15,7 +15,7 @@
     },
     {
       "name": "geunbon-0.1.0.jar",
-      "sha256": "3382a68402d036d31c56243b1959a2edba3c1adf177f47547fa04de08a3d3a08"
+      "sha256": "a364f13c9d97414dd4754c22fa1f5a17769d526db76c882b2f384ec7f6db3875"
     },
     {
       "name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
@@ -37,7 +37,7 @@
     },
     {
       "path": "shaderpacks/GeunbonShaders.zip",
-      "sha256": "3395ba4b10adebe528825d161a8798e21980d6efc6827afdc75673b2bb8374b8"
+      "sha256": "93b8a0baf70e78ec116e1644c77d6a74e403da5cf38eca4816b690a1bc9a8a4f"
     }
   ],
   "launcher_files": [
@@ -71,7 +71,7 @@
     },
     {
       "path": "extras.js",
-      "sha256": "c4469207e762ac21d406650707e07fdf76cce2f0f1441fd1b8cf0e4fe333ab89"
+      "sha256": "2b6338f6b4f7e3cadcbab1c1a5c6ab3a8ad9ba6d67a94b97486080a4288f1c00"
     },
     {
       "path": "gdrive_sync.js",
