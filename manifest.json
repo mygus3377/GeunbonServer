@@ -1,5 +1,5 @@
 {
-  "version": "0.3.3",
+  "version": "0.3.4",
   "server_ip": "185.207.166.31",
   "server_port": 19007,
   "gdrive_file_id": "",
@@ -14,8 +14,8 @@
       "sha256": "a1b6ce25e8627aa7e748672eedb6b71af68e0993462313649c259f38e42bcac9"
     },
     {
-      "name": "geunbon-0.3.3.jar",
-      "sha256": "80e6afe7fc8dcdcd4e0a1a8c7d2d347cdb698fd9592f53a5b490f16cede911d6"
+      "name": "geunbon-0.3.4.jar",
+      "sha256": "03b30557394a8cde1606f6fc0b636f88550cd46a120c9a79a1f8b1e276d96bdd"
     },
     {
       "name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
