@@ -43,7 +43,7 @@
   "launcher_files": [
     {
       "path": "main.js",
-      "sha256": "272dc2dd73bbb9d3e56e3be89cba848ec3dbd16e988157f8b23566f5f1bc4e1c"
+      "sha256": "a0570df7e310c93832687042712aa5ca6ce023109835178e9c9b5ebf6e019075"
     },
     {
       "path": "self_update.js",

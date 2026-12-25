@@ -94,6 +94,57 @@ async function fetchGithubRawBase() {
 const minecraftDir = path.join(os.homedir(), 'AppData', 'Roaming', config.dataFolder);
 const localModsPath = path.join(minecraftDir, 'mods');
 
+// 자바 받을 곳. 위에서부터 시도하고, 막히면 다음 곳으로 (12-25: Adoptium API 가 403 을 돌려줘 새로 까는 사람이 못 들어옴)
+const JAVA_SOURCES = [
+    { name: 'Temurin (GitHub)', url: 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.5%2B11/OpenJDK21U-jre_x64_windows_hotspot_21.0.5_11.zip' },
+    { name: 'Azul Zulu', url: 'https://cdn.azul.com/zulu/bin/zulu21.54.201-ca-jre21.0.13.1-win_x64.zip' },
+    { name: 'Microsoft', url: 'https://aka.ms/download-jdk/microsoft-jdk-21-windows-x64.zip' },
+    { name: 'Adoptium', url: `https://api.adoptium.net/v3/binary/latest/${config.javaMajor}/ga/windows/x64/jre/hotspot/normal/eclipse` }
+];
+
+async function downloadJavaZip(url, zipPath, onPercent) {
+    const ctrl = new AbortController();
+    let stall;
+    const alive = () => { clearTimeout(stall); stall = setTimeout(() => ctrl.abort(), 30000); };   // 30초 동안 한 조각도 안 오면 포기
+    alive();
+    try {
+        const res = await axios({ method: 'get', url, responseType: 'stream', signal: ctrl.signal, headers: { 'User-Agent': config.userAgent } });
+        const total = Number(res.headers['content-length']) || 0;
+        let got = 0;
+        res.data.on('data', chunk => { got += chunk.length; alive(); if (total) onPercent(Math.round(got / total * 100)); });
+        await require('stream/promises').pipeline(res.data, fs.createWriteStream(zipPath), { signal: ctrl.signal });
+        if (total && got !== total) throw new Error(`받다가 끊김 (${got}/${total})`);
+        if (got < 20 * 1024 * 1024) throw new Error(`파일이 너무 작음 (${got})`);
+    } catch (err) {
+        if (ctrl.signal.aborted) throw new Error('응답 없음 (30초)');
+        throw err;
+    } finally {
+        clearTimeout(stall);
+    }
+}
+
+/** 포터블 자바를 받아 풀고 java.exe 경로를 돌려준다. 모든 곳이 실패하면 이유를 모아 던진다 */
+async function installPortableJava(zipPath, jreDirectory, status) {
+    const fails = [];
+    for (const src of JAVA_SOURCES) {
+        try {
+            console.log(`[Java Config] Downloading JRE from ${src.name}: ${src.url}`);
+            await downloadJavaZip(src.url, zipPath, pct => status(`[자바 구성] 포터블 자바 JRE 21 다운로드 중... (${pct}%)`, 12));
+            status('[자바 구성] 포터블 자바 환경 압축 해제 중...', 14);
+            extractZip(zipPath, jreDirectory);
+            const java = findJavaExecutable(jreDirectory);
+            if (!java) throw new Error('압축 안에 java.exe 가 없음');
+            return java;
+        } catch (err) {
+            console.warn(`[Java Config] ${src.name} failed: ${err.message}`);
+            fails.push(`${src.name}: ${err.message}`);
+        } finally {
+            try { if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath); } catch (e) { /* 다음 시도 때 덮어씀 */ }
+        }
+    }
+    throw new Error(fails.join(' / '));
+}
+
 function findJavaExecutable(rootDir) {
     if (!fs.existsSync(rootDir)) {
         return null;
@@ -393,55 +444,8 @@ ipcMain.on('game:launch', async (event, options) => {
         });
         
         try {
-            const jreUrl = `https://api.adoptium.net/v3/binary/latest/${config.javaMajor}/ga/windows/x64/jre/hotspot/normal/eclipse`;
-            console.log(`[Java Config] Auto downloading JRE 21 from: ${jreUrl}`);
-            
-            // 40MB 용량 경량 JRE 다운로드
-            const responseJre = await axios({
-                method: 'get',
-                url: jreUrl,
-                responseType: 'stream'
-            });
-            
-            const totalJreLength = responseJre.headers['content-length'];
-            let downloadedJreLength = 0;
-            const writerJre = fs.createWriteStream(tempJreZipPath);
-            
-            await new Promise((resolve, reject) => {
-                responseJre.data.on('data', (chunk) => {
-                    downloadedJreLength += chunk.length;
-                    if (totalJreLength) {
-                        const percent = Math.round((downloadedJreLength / totalJreLength) * 100);
-                        event.sender.send('status:update', { 
-                            status: 'launching', 
-                            message: `[자바 구성] 포터블 자바 JRE 21 다운로드 중... (${percent}%)`, 
-                            percent: 12 
-                        });
-                    }
-                });
-                responseJre.data.pipe(writerJre);
-                writerJre.on('finish', () => resolve());
-                writerJre.on('error', (err) => reject(err));
-            });
-            
-            // 다운로드 완료 시 압축 해제
-            event.sender.send('status:update', { 
-                status: 'launching', 
-                message: '[자바 구성] 포터블 자바 환경 압축 해제 중...', 
-                percent: 14 
-            });
-            
-            console.log(`[Java Config] Extracting JRE 21 to: ${jreDirectory}`);
-            extractZip(tempJreZipPath, jreDirectory);
-            
-            // 임시 zip 삭제
-            if (fs.existsSync(tempJreZipPath)) {
-                fs.unlinkSync(tempJreZipPath);
-            }
-            resolvedJavaPath = fs.existsSync(localJavaPath) ? localJavaPath : findJavaExecutable(jreDirectory);
-            if (!resolvedJavaPath) {
-                throw new Error(`Portable Java was extracted, but java.exe was not found under ${jreDirectory}`);
-            }
+            resolvedJavaPath = await installPortableJava(tempJreZipPath, jreDirectory, (message, percent) =>
+                event.sender.send('status:update', { status: 'launching', message, percent }));
             console.log(`[Java Config] Portable JRE 21 configured successfully: ${resolvedJavaPath}`);
         } catch (jreErr) {
             event.sender.send('status:update', { 
