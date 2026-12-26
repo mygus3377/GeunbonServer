@@ -1,5 +1,5 @@
 {
-  "version": "0.3.11",
+  "version": "0.3.12",
   "server_ip": "185.207.166.31",
   "server_port": 19007,
   "gdrive_file_id": "",
@@ -14,8 +14,8 @@
       "sha256": "a1b6ce25e8627aa7e748672eedb6b71af68e0993462313649c259f38e42bcac9"
     },
     {
-      "name": "geunbon-0.3.11.jar",
-      "sha256": "d0963a8125a1713e1c37d60afef682add97212d50e961e6ed7f9d51cb193996c"
+      "name": "geunbon-0.3.12.jar",
+      "sha256": "bdfbf7236610f892edcd6f73ec9726697a327c249cb82a35caa0ee3961e9d9cb"
     },
     {
       "name": "open-parties-and-claims-neoforge-1.21.1-0.33.0.jar",
@@ -55,7 +55,7 @@
     },
     {
       "path": "renderer.js",
-      "sha256": "4d9506a296b9e8016caaa9424c074602378912aa1fb3986759dbdd3c2a1b5bdd"
+      "sha256": "bc188578fa660df20e6b346921376fead9fb6859e837429797104d9e79ed82bd"
     },
     {
       "path": "github_sync.js",
@@ -79,11 +79,11 @@
     },
     {
       "path": "index.html",
-      "sha256": "54554a5d16b45388953a9bd369d2755c15a76e7b1642ec236796c4fb5e246e93"
+      "sha256": "4631d5a94476d5f31f315a645b3fa6c31c405d8d1883421befd233daad47cac8"
     },
     {
       "path": "style.css",
-      "sha256": "f954008e5d336184805d5bc0dc69908489d0bc473d3b8660eeb5d8cbfeb46ea5"
+      "sha256": "1fa49c17651cc8a6ee5b4f4197275f4c5e5c7bcb1bc91d6b229371ccbd2532e9"
     },
     {
       "path": "icon.png",

@@ -67,15 +67,15 @@
         <main class="main-content">
             <div class="panel-header">
                 <div class="panel-title-group">
-                    <span class="broadcast-title"><i class="rec"></i>비상 방송 수신 중</span>
+                    <span class="broadcast-title"><i class="rec"></i>생존자 단말기</span>
                     <div class="server-status-indicator" id="server-status-container">
                         <span class="status-dot offline" id="server-status-dot"></span>
                         <span class="status-text offline" id="server-status-text">신호 탐색 중...</span>
                     </div>
                 </div>
                 <div class="utility-toolbar">
-                    <button id="btn-util-patch" class="util-btn" title="전체 방송 기록">방송 기록</button>
-                    <button id="btn-util-refresh" class="util-btn" title="다시 수신">재수신</button>
+                    <button id="btn-util-patch" class="util-btn" title="지난 패치노트까지 전부 보기">패치노트 전체</button>
+                    <button id="btn-util-refresh" class="util-btn" title="패치노트·업데이트 다시 확인">새로고침</button>
                     <button id="btn-util-folder" class="util-btn" title="게임 폴더 열기">폴더</button>
                     <button id="btn-util-crash" class="util-btn" title="크래시 보고서">크래시</button>
                     <button id="btn-util-log" class="util-btn" title="최신 로그">로그</button>
@@ -86,6 +86,17 @@
                 </div>
             </div>
 
+            <!-- 패치노트: 늘 맨 위(최신)부터 보임. 진행 기록은 아래 작은 칸에 따로 -->
+            <section class="patch-panel">
+                <div class="patch-head">
+                    <span class="patch-tag">패치노트</span>
+                    <span class="patch-title" id="patch-title">불러오는 중...</span>
+                    <span class="patch-new" id="patch-new" style="display: none;">새 패치</span>
+                </div>
+                <div class="patch-list" id="patch-list"></div>
+            </section>
+
+            <div class="console-label">진행 기록</div>
             <div class="console-frame">
                 <div class="console-box" id="console">
                     <p class="log-system">&gt;&gt; 주파수 고정. 생존자 네트워크에 연결되었습니다.</p>
@@ -129,7 +140,7 @@
     <div id="patch-modal" class="modal-overlay">
         <div class="modal-content">
             <div class="modal-header">
-                <span>비상 방송 전체 기록</span>
+                <span>패치노트 전체</span>
                 <div class="modal-header-actions">
                     <button id="btn-patch-close" class="modal-btn close-btn">✕</button>
                 </div>

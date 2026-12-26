@@ -213,18 +213,44 @@ body {
 .util-btn.reset-btn { color: #d06a5f; }
 .util-btn.reset-btn:hover { background: var(--blood); color: #fff; }
 
-/* 무전 콘솔 (CRT) */
+/* 패치노트 */
+.patch-panel {
+    flex: 1; min-height: 0; display: flex; flex-direction: column;
+    background: rgba(20, 17, 13, .92); border: 1px solid #000; border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #3a342b, 0 6px 18px rgba(0, 0, 0, .5);
+}
+.patch-head {
+    display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+    border-bottom: 1px solid #3a342b;
+}
+.patch-tag { flex: none; padding: 2px 9px; background: var(--hazard); color: var(--ink); font-family: var(--stencil); font-size: 15px; }
+.patch-title { min-width: 0; color: var(--bone); font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.patch-new { flex: none; margin-left: auto; padding: 1px 8px; background: var(--blood-hi); color: #fff; font-size: 12px; font-weight: 700; border-radius: 2px; }
+.patch-list { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 16px 14px; user-select: text; }
+.patch-lines { font-size: 13px; line-height: 1.65; color: var(--bone); }
+.patch-line-main { margin-top: 6px; }
+.patch-line-main:first-child { margin-top: 0; }
+.patch-line-main b { margin-right: 7px; color: var(--hazard); }
+.patch-lines .patch-line-detail { padding-left: 14px; color: #b3aa9b; }
+.patch-lines .patch-line-info { color: var(--bone); }
+.patch-older-label { margin: 14px 0 4px; padding-top: 10px; border-top: 1px dashed #3a342b; color: var(--muted); font-size: 12px; }
+.patch-old summary { padding: 4px 0; cursor: pointer; color: #b3aa9b; font-size: 13px; }
+.patch-old summary:hover, .patch-old[open] summary { color: var(--hazard); }
+.patch-old .patch-lines { padding: 2px 0 10px 14px; }
+.console-label { margin-bottom: -10px; color: var(--muted); font-size: 11px; }
+
+/* 진행 기록 (CRT) */
 .console-frame {
-    position: relative; flex: 1; min-height: 0;
+    position: relative; flex: none; height: 92px;
     padding: 6px; background: #0a0907;
     border: 1px solid #000; border-radius: 4px;
     box-shadow: inset 0 0 0 1px #2c2822, 0 6px 18px rgba(0, 0, 0, .5);
 }
 .console-box {
-    height: 100%; overflow-y: auto; padding: 14px 16px;
+    height: 100%; overflow-y: auto; padding: 6px 12px;
     background: radial-gradient(ellipse at center, #1a140b 0%, #0d0a06 100%);
     border-radius: 2px;
-    font-family: var(--mono); font-size: 13px; line-height: 1.7;
+    font-family: var(--mono); font-size: 12px; line-height: 1.6;
     color: var(--amber); text-shadow: 0 0 6px rgba(255, 181, 71, .45);
     user-select: text;
 }

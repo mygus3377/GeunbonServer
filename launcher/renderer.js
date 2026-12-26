@@ -77,63 +77,87 @@ function appendLog(message, type = 'info') {
     consoleBox.scrollTop = consoleBox.scrollHeight;
 }
 
-// 깃허브 실시간 패치 노트 핫로딩 함수 (무중단 갱신)
+// 패치노트를 「📢 제목」 단위로 나눔 (파일은 최신이 맨 위)
+function splitPatchNotes(text) {
+    const notes = [];
+    String(text).split('\n').forEach(line => {
+        const t = line.trim();
+        if (t === '') return;
+        if (t.startsWith('📢')) notes.push({ title: t.replace(/^📢\s*/, ''), lines: [] });
+        else {
+            if (!notes.length) notes.push({ title: '공지', lines: [] });
+            notes[notes.length - 1].lines.push(t);
+        }
+    });
+    return notes;
+}
+
+function patchLines(note) {
+    const box = document.createElement('div');
+    box.className = 'patch-lines';
+    note.lines.forEach(t => {
+        const p = document.createElement('div');
+        const tag = t.match(/^\[([^\]]{1,8})\]\s*/);
+        if (tag) {
+            p.className = 'patch-line-main';
+            const b = document.createElement('b');
+            b.textContent = tag[1];
+            p.append(b, t.slice(tag[0].length));
+        } else {
+            p.className = /^[-*]/.test(t) ? 'patch-line-detail' : 'patch-line-info';
+            p.textContent = t.replace(/^[-*]\s*/, '· ');
+        }
+        box.appendChild(p);
+    });
+    return box;
+}
+
+function patchDetails(note, open) {
+    const d = document.createElement('details');
+    d.className = 'patch-old';
+    d.open = open;
+    const s = document.createElement('summary');
+    s.textContent = note.title;
+    d.append(s, patchLines(note));
+    return d;
+}
+
+let patchIsNew = false;
+// 패치노트 불러오기: 위 칸 = 최신 패치 펼침 + 지난 패치 접힘. 진행 기록 칸은 건드리지 않음
 async function loadRealtimePatchNote() {
+    const list = document.getElementById('patch-list');
+    const title = document.getElementById('patch-title');
     try {
         const result = await window.launcherAPI.readPatch();
-        if (result.success) {
-            const text = result.content;
-            
-            // 기존 도움말 비우기
-            consoleBox.innerHTML = '';
-            
-            // 모달 패치 내용 초기화
-            if (modalPatchContent) modalPatchContent.innerHTML = '';
-            
-            // 줄 단위 파싱 및 마크업 출력
-            const lines = text.split('\n');
-            lines.forEach(line => {
-                const trimmed = line.trim();
-                if (trimmed === '') return;
-                
-                // 모달 렌더링용 엘리먼트 생성
-                const mp = document.createElement('div');
-                
-                if (trimmed.startsWith('📢') || trimmed.startsWith('[안내]') || trimmed.startsWith('[공지]')) {
-                    appendLog(trimmed, 'system');
-                    if (modalPatchContent) {
-                        mp.className = 'patch-line-system';
-                        mp.textContent = trimmed;
-                        modalPatchContent.appendChild(mp);
-                    }
-                } else if (trimmed.startsWith('-') || trimmed.startsWith('*')) {
-                    appendLog(trimmed, 'detail');
-                    if (modalPatchContent) {
-                        mp.className = 'patch-line-detail';
-                        mp.textContent = trimmed;
-                        modalPatchContent.appendChild(mp);
-                    }
-                } else if (trimmed.startsWith('[에러]') || trimmed.startsWith('[경고]')) {
-                    appendLog(trimmed, 'error');
-                    if (modalPatchContent) {
-                        mp.className = 'patch-line-error';
-                        mp.textContent = trimmed;
-                        modalPatchContent.appendChild(mp);
-                    }
-                } else {
-                    appendLog(trimmed, 'info');
-                    if (modalPatchContent) {
-                        mp.className = 'patch-line-info';
-                        mp.textContent = trimmed;
-                        modalPatchContent.appendChild(mp);
-                    }
-                }
-            });
-        } else {
-            appendLog(`[경고] 실시간 패치 정보 로드 실패: ${result.error}`, 'error');
+        if (!result.success) throw new Error(result.error);
+        const notes = splitPatchNotes(result.content);
+        if (!notes.length) throw new Error('내용이 비어 있음');
+
+        title.textContent = notes[0].title;
+        list.innerHTML = '';
+        list.appendChild(patchLines(notes[0]));
+        if (notes.length > 1) {
+            const h = document.createElement('div');
+            h.className = 'patch-older-label';
+            h.textContent = '지난 패치 (누르면 펼쳐짐)';
+            list.appendChild(h);
+            notes.slice(1, 6).forEach(n => list.appendChild(patchDetails(n, false)));
+        }
+        list.scrollTop = 0;
+
+        try {   // 지난번에 본 것과 다르면 이번에 켜 있는 동안 「새 패치」 표시
+            if (localStorage.getItem('seenPatch') !== notes[0].title) patchIsNew = true;
+            localStorage.setItem('seenPatch', notes[0].title);
+        } catch (e) { /* 저장 안 돼도 상관없음 */ }
+        document.getElementById('patch-new').style.display = patchIsNew ? '' : 'none';
+
+        if (modalPatchContent) {
+            modalPatchContent.innerHTML = '';
+            notes.forEach((n, i) => modalPatchContent.appendChild(patchDetails(n, i < 3)));
         }
     } catch (err) {
-        appendLog(`[경고] 실시간 공지사항 로딩 실패: ${err.message}`, 'error');
+        if (!list.childElementCount) title.textContent = '패치노트를 불러오지 못했습니다';
+        appendLog(`[경고] 패치노트를 불러오지 못했습니다: ${err.message}`, 'error');
     }
 }
 
@@ -571,6 +595,7 @@ if (btnUtilPatch) {
     btnUtilPatch.addEventListener('click', () => {
         loadRealtimePatchNote();
         patchModal.classList.add('active');
+        patchModal.querySelector('.modal-body').scrollTop = 0;
     });
 }
 
