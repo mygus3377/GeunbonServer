@@ -1,9 +1,27 @@
-const { app, BrowserWindow, ipcMain, shell, session, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, session, Tray, Menu, nativeImage, safeStorage } = require('electron');
 
 // ---- 12-17 런처 설정 (시작 프로그램 · 창 닫을 때 · 게임 켤 때) ----
 const SETTINGS_DEFAULT = { startup: false, startMin: false, onClose: 'exit', onLaunch: 'minimize', keepLogin: true };
 function settingsPath() { return path.join(app.getPath('userData'), 'launcher_settings.json'); }
 function loadSettings() { try { return { ...SETTINGS_DEFAULT, ...JSON.parse(fs.readFileSync(settingsPath(), 'utf8')) }; } catch (e) { return { ...SETTINGS_DEFAULT }; } }
+// [session] 12-26: 로그인 정보를 윈도우 계정으로 암호화해 저장 (파일만 가져가면 다른 PC에서 못 엶). 암호화가 안 되는 PC는 예전처럼 저장
+function writeSession(file, profile) {
+    const json = JSON.stringify(profile);
+    let out = json;
+    try { if (safeStorage.isEncryptionAvailable()) out = JSON.stringify({ v: 2, enc: safeStorage.encryptString(json).toString('base64') }); }
+    catch (e) { console.warn('[Auth Session] 암호화 실패, 그대로 저장:', e.message); }
+    fs.writeFileSync(file, out, 'utf8');
+}
+/** 못 읽거나 못 풀면 null. 예전(암호화 안 된) 파일은 읽고 바로 암호화해 다시 씀 */
+function readSession(file) {
+    try {
+        const d = JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (d && d.enc) return JSON.parse(safeStorage.decryptString(Buffer.from(d.enc, 'base64')));
+        if (d && d.access_token) writeSession(file, d);
+        return d;
+    } catch (e) { console.warn('[Auth Session] 저장된 로그인을 못 읽음:', e.message); return null; }
+}
+// [/session]
 function saveSettings(s) { try { fs.writeFileSync(settingsPath(), JSON.stringify(s, null, 2), 'utf8'); } catch (e) { console.warn('[Settings] save failed', e.message); } }
 function applyLoginItem(s) {
     if (!app.isPackaged) return;   // 개발 실행(npm start)은 시작 프로그램에 안 넣음
@@ -257,7 +275,7 @@ ipcMain.handle('auth:login', async () => {
         if (!fs.existsSync(minecraftDir)) {
             fs.mkdirSync(minecraftDir, { recursive: true });
         }
-        if (!settings || settings.keepLogin !== false) fs.writeFileSync(sessionFilePath, JSON.stringify(profile, null, 2), 'utf8');   // 12-17: 로그인 유지 끄면 저장 안 함
+        if (!settings || settings.keepLogin !== false) writeSession(sessionFilePath, profile);   // 12-17: 로그인 유지 끄면 저장 안 함
         console.log(`[Auth Session] Cached profile successfully: ${profile.name}`);
         
         return {
@@ -539,12 +557,19 @@ ipcMain.on('game:launch', async (event, options) => {
         event.sender.send('status:update', { status: 'running', message: maskSecrets(e).trim(), percent: 100 });
     });
 
+    // 12-26: 파일마다(3,900번) 화면에 한 줄씩 써서, 검사가 끝나고 게임이 켜진 뒤에도 표시가 뒤처져 「받는 중」으로 보였음
+    //        → 0.1초에 한 번만, 진행 기록엔 시작·끝만. 이미 있는 파일은 해시만 확인하고 다시 받지 않음
+    let progAt = 0, progType = '';
     launcher.on('progress', (e) => {
-        const percent = Math.round((e.task / e.total) * 100);
-        event.sender.send('status:update', { 
-            status: 'launching', 
-            message: `${e.type} 리소스 받는 중... (${e.task}/${e.total})`,
-            percent 
+        const now = Date.now(), first = e.type !== progType, last = e.task >= e.total;
+        if (!first && !last && now - progAt < 100) return;
+        progAt = now; progType = last ? '' : e.type;
+        const what = { assets: '게임 파일', natives: '실행 파일', classes: '라이브러리', 'classes-custom': '모드 라이브러리', 'classes-maven-custom': '모드 라이브러리', forge: '모드 로더' }[e.type] || e.type;
+        event.sender.send('status:update', {
+            status: 'launching',
+            message: last ? `${what} 확인 끝 (${e.total}개)` : `${what} 확인 중... (${e.task}/${e.total}) · 없는 것만 받음`,
+            percent: Math.round((e.task / Math.max(1, e.total)) * 100),
+            quiet: !last
         });
     });
 
@@ -853,8 +878,8 @@ ipcMain.handle('auth:auto-login', async () => {
             return { success: false };
         }
         
-        const sessionData = fs.readFileSync(sessionFilePath, 'utf8');
-        const profile = JSON.parse(sessionData);
+        const profile = readSession(sessionFilePath);
+        if (!profile) return { success: false };   // 다른 PC에서 복사해 온 파일 등 → 로그인 버튼
         
         // 세션 데이터 구조 정밀 체크 (비정상 세션 예방)
         if (profile.meta && profile.meta.demo) {   // 12-16: 예전에 데모 계정으로 저장된 세션
@@ -873,7 +898,7 @@ ipcMain.handle('auth:auto-login', async () => {
             });
             
             // 갱신된 최신 토큰 정보를 다시 캐싱 저장
-            fs.writeFileSync(sessionFilePath, JSON.stringify(refreshedProfile, null, 2), 'utf8');
+            writeSession(sessionFilePath, refreshedProfile);
             console.log(`[Auth Session] Auto login and token refresh successful for player: ${refreshedProfile.name}`);
             
             return {

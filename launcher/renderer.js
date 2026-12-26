@@ -72,6 +72,7 @@ function appendLog(message, type = 'info') {
     p.className = `log-${type}`;
     p.textContent = message;
     consoleBox.appendChild(p);
+    while (consoleBox.childElementCount > 500) consoleBox.firstElementChild.remove();   // 오래된 기록은 버림 (쌓이면 느려짐)
     
     // 자동 스크롤 하단 고정
     consoleBox.scrollTop = consoleBox.scrollHeight;
@@ -411,7 +412,7 @@ btnLaunch.addEventListener('click', async () => {
 
 // 메인 프로세스로부터 들어오는 동적 상태 및 로그 리포팅 수신
 window.launcherAPI.onStatus(async (data) => {
-    const { status, message, percent } = data;
+    const { status, message, percent, quiet } = data;
 
     // 프로그레스 바 갱신
     if (percent !== undefined) {
@@ -432,7 +433,7 @@ window.launcherAPI.onStatus(async (data) => {
         appendLog('[완료] 모드팩 동기화 패치가 완료되었습니다! 최종 검증 중...', 'system');
         await checkUpdatesAndSetUI();
     } else if (status === 'launching') {
-        appendLog(`[MCLC] ${message}`, 'info');
+        if (!quiet) appendLog(message, 'info');
     } else if (status === 'running') {
         // 인게임 실시간 콘솔 로그 출력 (한글 깨짐 없는 깔끔한 마크 로그)
         appendLog(message, 'detail');
